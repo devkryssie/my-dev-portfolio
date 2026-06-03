@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dev Kryssie — Developer Portfolio</title>
+<meta name="description" content="Full-Stack Developer · Creative Engineer · Digital Architect"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     GLOBAL STYLES
+════════════════════════════════════════════════════════════════════════════ -->
+<style>
+/* ── Reset & Tokens ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --nb: #00d4ff; --np: #b000ff; --nc: #00ffee;
+  --nk: #ff006e; --ng: #ffd700;
+  --dk: #020408; --dk2: #05080f; --dk3: #080d18;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--dk);
+  color: #fff;
+  font-family: 'Rajdhani', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  cursor: none;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--dk); }
+::-webkit-scrollbar-thumb { background: rgba(0,212,255,.3); border-radius: 2px; }
+::selection { background: rgba(0,212,255,.2); color: var(--nc); }
+
+/* ── Custom cursor ── */
+#cursor {
+  position: fixed; width: 20px; height: 20px;
+  border: 1.5px solid var(--nc); border-radius: 50%;
+  pointer-events: none; z-index: 9999; mix-blend-mode: screen;
+  box-shadow: 0 0 10px var(--nc);
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+#cdot {
+  position: fixed; width: 4px; height: 4px;
+  background: var(--nc); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+
+/* ── Background elements ── */
+#bg-grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .04;
+  background-image:
+    linear-gradient(rgba(0,212,255,1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,1) 1px, transparent 1px);
+  background-size: 55px 55px;
+  animation: bgfloat 8s ease-in-out infinite;
+}
+#scanline {
+  position: fixed; top: 0; left: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--nc), transparent);
+  z-index: 1; opacity: .05; pointer-events: none;
+  animation: scan 4s linear infinite;
+}
+.corner {
+  position: fixed; width: 55px; height: 55px;
+  z-index: 4; pointer-events: none;
+  border-color: rgba(0,212,255,.28);
+}
+#ctl { top: 10px; left: 10px; border-top: 1px solid; border-left: 1px solid; border-color: rgba(0,212,255,.28); }
+#ctr { top: 10px; right: 10px; border-top: 1px solid; border-right: 1px solid; border-color: rgba(0,212,255,.28); }
+#cbl { bottom: 10px; left: 10px; border-bottom: 1px solid; border-left: 1px solid; border-color: rgba(0,212,255,.28); }
+#cbr { bottom: 10px; right: 10px; border-bottom: 1px solid; border-right: 1px solid; border-color: rgba(0,212,255,.28); }
+#status-bar {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px;
+  color: rgba(0,212,255,.3); z-index: 4; pointer-events: none;
+  animation: fadeI 2s ease both 1.2s; opacity: 0;
+}
+
+/* ── Three.js canvas ── */
+#three-wrap {
+  position: fixed; inset: 0; z-index: 2;
+}
+#three-wrap canvas {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+}
+
+/* ── Particle canvas ── */
+#pcanvas {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+}
+
+/* ── Top bar ── */
+#topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 40px;
+  border-bottom: 1px solid rgba(0,212,255,.07);
+  background: linear-gradient(180deg, rgba(2,4,8,.95), transparent);
+  backdrop-filter: blur(10px);
+  animation: fadeD .8s ease both;
+}
+.logo {
+  font-family: 'Orbitron', sans-serif; font-size: 15px;
+  letter-spacing: 3px; color: var(--nc);
+  text-shadow: 0 0 20px var(--nc);
+}
+.nav { display: flex; gap: 28px; }
+.nbtn {
+  font-family: 'Orbitron', sans-serif; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,.4); cursor: none;
+  background: none; border: none;
+  transition: color .3s, text-shadow .3s;
+}
+.nbtn:hover { color: var(--nc); text-shadow: 0 0 14px var(--nc); }
+
+/* ── Hero text ── */
+#hero {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center; z-index: 10;
+  pointer-events: none;
+  animation: fadeI 1.2s ease both .5s; opacity: 0;
+}
+#htitle {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(26px, 4.8vw, 64px);
+  font-weight: 900; letter-spacing: 6px;
+  background: linear-gradient(135deg, #fff 0%, var(--nc) 50%, var(--np) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+  animation: glitch 9s infinite;
+}
+#hsub {
+  font-size: 13px; letter-spacing: 4px;
+  color: rgba(255,255,255,.38); text-transform: uppercase;
+  margin-bottom: 50px;
+}
+#hint {
+  font-family: 'Orbitron', sans-serif; font-size: 10px;
+  letter-spacing: 3px; color: var(--nb);
+  text-shadow: 0 0 14px var(--nb);
+  animation: pulseA 2s infinite;
+  display: flex; align-items: center; gap: 10px; justify-content: center;
+}
+.hl { width: 28px; height: 1px; background: var(--nb); }
+
+/* ── Bloom flash ── */
+#bloom-flash {
+  position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(176,0,255,.22), rgba(0,212,255,.1), transparent 70%);
+  transition: opacity .8s;
+}
+
+/* ── Petal menu ── */
+#petal-ring {
+  position: fixed; inset: 0; z-index: 15;
+  pointer-events: none;
+  display: none;
+}
+#petal-hint {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Orbitron', sans-serif; font-size: 9px;
+  letter-spacing: 3px; color: rgba(255,255,255,.22);
+}
+.petal-btn {
+  position: absolute; pointer-events: all; cursor: none;
+  background: none; border: none;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  animation: bloomIn .5s ease both;
+}
+.picon {
+  width: 68px; height: 68px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; border-width: 1.5px; border-style: solid;
+  transition: transform .3s, box-shadow .3s;
+}
+.petal-btn:hover .picon { transform: scale(1.22); }
+.plabel {
+  font-family: 'Orbitron', sans-serif; font-size: 8px;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+
+/* ── Backdrop ── */
+#backdrop {
+  position: fixed; inset: 0; z-index: 45;
+  background: rgba(2,4,8,.65); backdrop-filter: blur(4px);
+  display: none; cursor: none;
+}
+
+/* ── Panel ── */
+#panel {
+  position: fixed; top: 0; right: 0; height: 100%;
+  width: min(680px, 92vw); z-index: 50;
+  background: rgba(3,5,12,.97); backdrop-filter: blur(30px);
+  overflow-y: auto;
+  transform: translateX(110%);
+  transition: transform .42s cubic-bezier(.22,1,.36,1);
+  border-left: 1px solid rgba(0,212,255,.12);
+}
+#panel.open { transform: translateX(0); }
+
+#panel-sticky {
+  position: sticky; top: 0; z-index: 2;
+  background: rgba(3,5,12,.98);
+  padding: 22px 30px 0;
+}
+#panel-accent-line {
+  height: 2px; opacity: .45; margin-bottom: 18px;
+  background: linear-gradient(90deg, transparent, var(--nb), transparent);
+}
+#panel-head {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; padding-bottom: 18px;
+  border-bottom: 1px solid rgba(0,212,255,.07);
+}
+#panel-eyebrow {
+  font-family: 'Orbitron', sans-serif; font-size: 9px;
+  letter-spacing: 4px; color: rgba(0,212,255,.5); margin-bottom: 5px;
+}
+#panel-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(20px, 3vw, 38px);
+  font-weight: 900; letter-spacing: 3px;
+  background: linear-gradient(135deg, #fff, var(--nb));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#closebtn {
+  font-family: 'Orbitron', sans-serif; font-size: 9px;
+  letter-spacing: 2px; padding: 8px 16px;
+  border: 1px solid rgba(0,212,255,.35); color: var(--nb);
+  background: none; cursor: none;
+  transition: all .3s; flex-shrink: 0; margin-top: 4px;
+}
+#closebtn:hover { background: rgba(0,212,255,.1); box-shadow: 0 0 20px rgba(0,212,255,.2); }
+
+#panel-body { padding: 24px 30px 70px; }
+
+/* ── Section divider ── */
+.pdivider {
+  height: 1px; margin: 22px 0;
+  background: linear-gradient(90deg, rgba(0,212,255,.3), transparent);
+}
+
+/* ─── ABOUT ──────────────────────────────────────────────────────────── */
+.about-intro {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 24px;
+}
+.avatar {
+  width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 34px;
+  border: 2px solid rgba(0,212,255,.4);
+  background: radial-gradient(circle, rgba(0,212,255,.1), transparent);
+  box-shadow: 0 0 30px rgba(0,212,255,.18);
+}
+.about-text { font-size: 16px; line-height: 1.85; color: rgba(255,255,255,.68); margin-bottom: 14px; }
+.em { color: var(--nc); font-weight: 600; }
+.em2 { color: var(--np); font-weight: 600; }
+.em3 { color: var(--nb); font-weight: 600; }
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 22px; }
+.stat-box {
+  background: rgba(0,212,255,.04); border: 1px solid rgba(0,212,255,.1);
+  border-radius: 12px; padding: 18px 12px; text-align: center;
+}
+.stat-val {
+  font-family: 'Orbitron', sans-serif; font-size: 30px; font-weight: 900;
+  color: var(--nb); text-shadow: 0 0 22px rgba(0,212,255,.4);
+}
+.stat-lbl { font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2px; color: rgba(255,255,255,.32); margin-top: 5px; }
+
+/* ─── SKILLS ─────────────────────────────────────────────────────────── */
+.skills-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(118px,1fr));
+  gap: 12px; margin-top: 4px;
+}
+.skill-card {
+  background: rgba(0,212,255,.03); border: 1px solid rgba(0,212,255,.1);
+  border-radius: 10px; padding: 16px 10px; text-align: center;
+  transition: all .35s;
+}
+.skill-card:hover {
+  border-color: rgba(0,212,255,.38); transform: translateY(-5px);
+  box-shadow: 0 0 24px rgba(0,212,255,.1);
+}
+.semoji { font-size: 26px; display: block; margin-bottom: 8px; }
+.sname { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; }
+.sbar { margin-top: 10px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.08); overflow: hidden; }
+.sfill { height: 100%; border-radius: 2px; transition: width 1.2s ease; }
+.spct { font-size: 11px; color: rgba(255,255,255,.28); margin-top: 4px; }
+.also-lbl { font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 3px; color: rgba(0,212,255,.45); margin: 22px 0 10px; }
+.also-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.atag {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09);
+  color: rgba(255,255,255,.38);
+}
+
+/* ─── PROJECTS ───────────────────────────────────────────────────────── */
+.proj-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(255px,1fr));
+  gap: 16px; margin-top: 4px;
+}
+.pcard {
+  background: rgba(5,8,15,.88); border-radius: 14px;
+  padding: 24px; position: relative; overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease;
+  cursor: none;
+}
+.pcard:hover { transform: translateY(-5px); }
+.ptag {
+  display: inline-block; font-family: 'Orbitron', sans-serif;
+  font-size: 8px; letter-spacing: 2px; padding: 3px 10px;
+  border-radius: 20px; margin-bottom: 12px;
+}
+.ptitle { font-family: 'Orbitron', sans-serif; font-size: 13px; color: #fff; margin-bottom: 8px; }
+.pdesc { font-size: 13px; color: rgba(255,255,255,.45); line-height: 1.65; margin-bottom: 14px; }
+.ptechs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.ptech {
+  font-size: 10px; padding: 2px 8px; border-radius: 4px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  color: rgba(255,255,255,.35);
+}
+.plinks { display: flex; gap: 8px; }
+.plnk {
+  font-family: 'Orbitron', sans-serif; font-size: 8px;
+  letter-spacing: 1px; padding: 5px 12px; border-radius: 20px;
+  text-decoration: none; transition: all .3s; cursor: none;
+}
+
+/* ─── TIMELINE ───────────────────────────────────────────────────────── */
+.tlwrap { position: relative; padding-left: 28px; margin-top: 4px; }
+.tlline {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, var(--nb), var(--np), transparent);
+}
+.tlitem { position: relative; margin-bottom: 26px; }
+.tldot {
+  position: absolute; left: -33px; top: 5px;
+  width: 11px; height: 11px; border-radius: 50%;
+  border: 2px solid var(--nb); background: var(--dk);
+  box-shadow: 0 0 12px var(--nb);
+}
+.tlyear { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px; color: var(--nb); margin-bottom: 4px; }
+.tltitle { font-family: 'Orbitron', sans-serif; font-size: 13px; color: #fff; margin-bottom: 5px; }
+.tldesc { font-size: 13px; color: rgba(255,255,255,.45); line-height: 1.65; }
+
+/* ─── CONTACT ────────────────────────────────────────────────────────── */
+.cgrid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 22px; }
+.ccard {
+  background: rgba(0,212,255,.03); border: 1px solid rgba(0,212,255,.1);
+  border-radius: 10px; padding: 20px; text-align: center;
+  transition: all .35s; cursor: none;
+  text-decoration: none; display: block;
+}
+.ccard:hover { border-color: rgba(0,212,255,.35); transform: translateY(-3px); box-shadow: 0 0 24px rgba(0,212,255,.09); }
+.cicon { font-size: 28px; margin-bottom: 8px; }
+.clbl { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; color: var(--nb); margin-bottom: 4px; }
+.cval { font-size: 12px; color: rgba(255,255,255,.38); }
+.flabel {
+  display: block; font-family: 'Orbitron', sans-serif;
+  font-size: 8px; letter-spacing: 2px; color: rgba(0,212,255,.65);
+  margin-bottom: 7px; text-transform: uppercase;
+}
+.finput {
+  width: 100%; background: rgba(0,212,255,.04);
+  border: 1px solid rgba(0,212,255,.14); border-radius: 8px;
+  padding: 11px 15px; color: #fff; font-family: 'Rajdhani', sans-serif;
+  font-size: 14px; outline: none; transition: border-color .3s; margin-bottom: 16px;
+}
+.finput:focus { border-color: rgba(0,212,255,.45); box-shadow: 0 0 14px rgba(0,212,255,.09); }
+.ftextarea {
+  width: 100%; height: 100px; resize: vertical;
+  background: rgba(0,212,255,.04); border: 1px solid rgba(0,212,255,.14);
+  border-radius: 8px; padding: 11px 15px; color: #fff;
+  font-family: 'Rajdhani', sans-serif; font-size: 14px;
+  outline: none; transition: border-color .3s; margin-bottom: 16px;
+}
+.ftextarea:focus { border-color: rgba(0,212,255,.45); }
+.fsubmit {
+  background: linear-gradient(135deg, rgba(0,212,255,.14), rgba(176,0,255,.14));
+  border: 1px solid rgba(0,212,255,.28); color: var(--nb);
+  padding: 11px 26px; border-radius: 8px; cursor: none;
+  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px;
+  transition: all .3s;
+}
+.fsubmit:hover {
+  background: linear-gradient(135deg, rgba(0,212,255,.26), rgba(176,0,255,.26));
+  box-shadow: 0 0 24px rgba(0,212,255,.18); transform: translateY(-2px);
+}
+
+/* ─── Keyframes ──────────────────────────────────────────────────────── */
+@keyframes bgfloat { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+@keyframes scan { 0%{transform:translateY(-10px)}100%{transform:translateY(100vh)} }
+@keyframes fadeD { from{opacity:0;transform:translateY(-18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeI { from{opacity:0} to{opacity:1} }
+@keyframes glitch {
+  0%,94%{clip-path:none;transform:none}
+  95%{clip-path:polygon(0 20%,100% 20%,100% 35%,0 35%);transform:translateX(-3px)}
+  97%{clip-path:polygon(0 60%,100% 60%,100% 70%,0 70%);transform:translateX(3px)}
+  100%{clip-path:none;transform:none}
+}
+@keyframes pulseA { 0%,100%{opacity:.5}50%{opacity:1} }
+@keyframes bloomIn { 0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:scale(1)} }
+@keyframes petalGlow {
+  0%,100%{box-shadow:0 0 14px currentColor} 50%{box-shadow:0 0 32px currentColor}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── DOM structure ─────────────────────────────────────────────── -->
+<div id="cursor"></div>
+<div id="cdot"></div>
+<div id="bg-grid"></div>
+<div id="scanline"></div>
+<div class="corner" id="ctl"></div>
+<div class="corner" id="ctr"></div>
+<div class="corner" id="cbl"></div>
+<div class="corner" id="cbr"></div>
+<canvas id="pcanvas"></canvas>
+<div id="three-wrap"></div>
+<div id="bloom-flash"></div>
+
+<header id="topbar">
+  <div class="logo">DEV.UNIVERSE</div>
+  <nav class="nav">
+    <button class="nbtn" onclick="openPanel('about')">About</button>
+    <button class="nbtn" onclick="openPanel('skills')">Skills</button>
+    <button class="nbtn" onclick="openPanel('projects')">Projects</button>
+    <button class="nbtn" onclick="openPanel('timeline')">Journey</button>
+    <button class="nbtn" onclick="openPanel('contact')">Contact</button>
+  </nav>
+</header>
+
+<div id="hero">
+  <h1 id="htitle">DEV KRYSSIE</h1>
+  <p id="hsub">Full-Stack Developer · Creative Engineer · Digital Architect</p>
+  <div id="hint">
+    <span class="hl"></span>Click the Orb to Begin<span class="hl"></span>
+  </div>
+</div>
+
+<div id="petal-ring">
+  <span id="petal-hint">SELECT A PETAL</span>
+</div>
+
+<div id="status-bar">SYSTEM ONLINE · PORTFOLIO v2.0 · READY</div>
+<div id="backdrop" onclick="closePanel()"></div>
+
+<div id="panel">
+  <div id="panel-sticky">
+    <div id="panel-accent-line"></div>
+    <div id="panel-head">
+      <div>
+        <div id="panel-eyebrow">// Portfolio</div>
+        <div id="panel-title">Section</div>
+      </div>
+      <button id="closebtn" onclick="closePanel()">[ ESC ]</button>
+    </div>
+  </div>
+  <div id="panel-body"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     THREE.JS CDN
+════════════════════════════════════════════════════════════════════════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     MAIN SCRIPT
+════════════════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── 1. CUSTOM CURSOR ─────────────────────────────────────────────────────── */
+const cursorEl = document.getElementById('cursor');
+const dotEl    = document.getElementById('cdot');
+let mx = 0, my = 0, cx = 0, cy = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dotEl.style.left = mx + 'px';
+  dotEl.style.top  = my + 'px';
+});
+(function animCursor() {
+  cx += (mx - cx) * .14;
+  cy += (my - cy) * .14;
+  cursorEl.style.left = (cx - 10) + 'px';
+  cursorEl.style.top  = (cy - 10) + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+/* ── 2. PARTICLE CANVAS ───────────────────────────────────────────────────── */
+const pCanvas = document.getElementById('pcanvas');
+const pCtx    = pCanvas.getContext('2d');
+
+function resizeParticles() {
+  pCanvas.width  = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+resizeParticles();
+
+const COLORS = ['rgba(0,212,255,', 'rgba(176,0,255,', 'rgba(0,255,238,'];
+const dots = Array.from({ length: 68 }, () => ({
+  x:  Math.random() * window.innerWidth,
+  y:  Math.random() * window.innerHeight,
+  vx: (Math.random() - .5) * .32,
+  vy: (Math.random() - .5) * .32,
+  r:  Math.random() * 1.4 + .45,
+  c:  COLORS[Math.floor(Math.random() * 3)],
+  a:  Math.random() * .35 + .2,
+}));
+
+(function drawParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  // Connection lines
+  for (let i = 0; i < dots.length; i++) {
+    for (let j = i + 1; j < dots.length; j++) {
+      const dx = dots[i].x - dots[j].x, dy = dots[i].y - dots[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 125) {
+        pCtx.beginPath();
+        pCtx.moveTo(dots[i].x, dots[i].y);
+        pCtx.lineTo(dots[j].x, dots[j].y);
+        pCtx.strokeStyle = `rgba(0,212,255,${(1 - dist/125) * .055})`;
+        pCtx.lineWidth = .5;
+        pCtx.stroke();
+      }
+    }
+  }
+  // Dots
+  dots.forEach(d => {
+    d.x += d.vx; d.y += d.vy;
+    if (d.x < 0 || d.x > pCanvas.width)  d.vx *= -1;
+    if (d.y < 0 || d.y > pCanvas.height) d.vy *= -1;
+    pCtx.beginPath();
+    pCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    pCtx.fillStyle = d.c + d.a + ')';
+    pCtx.shadowColor = d.c + '1)';
+    pCtx.shadowBlur  = 7;
+    pCtx.fill();
+    pCtx.shadowBlur = 0;
+  });
+  requestAnimationFrame(drawParticles);
+})();
+
+/* ── 3. THREE.JS SCENE ────────────────────────────────────────────────────── */
+const scene    = new THREE.Scene();
+const camera   = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, .1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+camera.position.z = 5;
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+document.getElementById('three-wrap').appendChild(renderer.domElement);
+
+// Lights
+const ambLight = new THREE.AmbientLight(0x111122, 1);
+scene.add(ambLight);
+const pL1 = new THREE.PointLight(0x00d4ff, 4, 22); pL1.position.set(3, 3, 3); scene.add(pL1);
+const pL2 = new THREE.PointLight(0xb000ff, 4, 22); pL2.position.set(-3, -2, 2); scene.add(pL2);
+const pL3 = new THREE.PointLight(0x00ffee, 2.5, 16); pL3.position.set(0, -3, 4); scene.add(pL3);
+
+// Core orb
+const orb = new THREE.Mesh(
+  new THREE.SphereGeometry(1.2, 80, 80),
+  new THREE.MeshPhongMaterial({
+    color: 0x030d1a, emissive: 0x001133, emissiveIntensity: .5,
+    specular: 0x00d4ff, shininess: 130,
+    transparent: true, opacity: .93,
+  })
+);
+scene.add(orb);
+
+// Wireframe shell
+const wire = new THREE.Mesh(
+  new THREE.SphereGeometry(1.22, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0x00d4ff, wireframe: true, transparent: true, opacity: .065 })
+);
+scene.add(wire);
+
+// Orbit rings
+const ringData = [
+  [1.55, 0x00d4ff, Math.PI/2, 0,         .45],
+  [1.85, 0xb000ff, Math.PI/3, Math.PI/4, .32],
+  [2.15, 0x00ffee, Math.PI/6, Math.PI/8, .52],
+];
+const rings = ringData.map(([r, c, rx, ry, spd]) => {
+  const m = new THREE.Mesh(
+    new THREE.TorusGeometry(r, .005, 8, 120),
+    new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .22 })
+  );
+  m.rotation.set(rx, ry, 0);
+  m.userData.speed = spd;
+  scene.add(m);
+  return m;
+});
+
+// Particle cloud
+const PCOUNT = 900;
+const pPositions = new Float32Array(PCOUNT * 3);
+for (let i = 0; i < PCOUNT; i++) {
+  const theta = Math.random() * Math.PI * 2;
+  const phi   = Math.acos(2 * Math.random() - 1);
+  const r     = 1.9 + Math.random() * 2.2;
+  pPositions[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+  pPositions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+  pPositions[i*3+2] = r * Math.cos(phi);
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+const particleMesh = new THREE.Points(
+  pGeo,
+  new THREE.PointsMaterial({ size: .022, color: 0x00d4ff, transparent: true, opacity: .55 })
+);
+scene.add(particleMesh);
+
+// Bloom flower petals
+let bloomed = false;
+const flowerPetals = [];
+const PETAL_COLORS = [0x00d4ff, 0xb000ff, 0x00ffee, 0xffd700, 0xff006e];
+
+let threeMouseX = 0, threeMouseY = 0;
+document.addEventListener('mousemove', e => {
+  threeMouseX =  (e.clientX / window.innerWidth  - .5) * 2;
+  threeMouseY = -(e.clientY / window.innerHeight - .5) * 2;
+});
+
+// Raycasting for orb click
+renderer.domElement.addEventListener('mousemove', e => {
+  if (bloomed) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width  * 2 - 1;
+  const y = -((e.clientY - rect.top)  / rect.height) * 2 + 1;
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera({ x, y }, camera);
+  const hits = ray.intersectObject(orb);
+  cursorEl.style.borderColor = hits.length ? '#ff006e' : '#00ffee';
+  cursorEl.style.boxShadow   = hits.length ? '0 0 14px #ff006e' : '0 0 10px #00ffee';
+  cursorEl.style.transform   = hits.length ? 'scale(1.5)' : 'scale(1)';
+});
+
+renderer.domElement.addEventListener('click', e => {
+  if (bloomed) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width  * 2 - 1;
+  const y = -((e.clientY - rect.top)  / rect.height) * 2 + 1;
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera({ x, y }, camera);
+  if (ray.intersectObject(orb).length) triggerBloom();
+});
+
+function triggerBloom() {
+  bloomed = true;
+
+  // Flash
+  const flash = document.getElementById('bloom-flash');
+  flash.style.opacity = '1';
+  setTimeout(() => { flash.style.opacity = '0'; }, 900);
+
+  // Hide hero
+  const hero = document.getElementById('hero');
+  hero.style.opacity = '0';
+  hero.style.transition = 'opacity .5s';
+
+  // Create 3D petals
+  for (let i = 0; i < 5; i++) {
+    const petal = new THREE.Mesh(
+      new THREE.ConeGeometry(.48, 1.4, 6),
+      new THREE.MeshPhongMaterial({
+        color: PETAL_COLORS[i], emissive: PETAL_COLORS[i],
+        emissiveIntensity: .35, transparent: true, opacity: 0,
+      })
+    );
+    petal.userData = { idx: i, spread: 0, spreading: false };
+    scene.add(petal);
+    flowerPetals.push(petal);
+    setTimeout(() => { petal.userData.spreading = true; }, i * 80 + 200);
+  }
+
+  // Show DOM petal menu after short delay
+  setTimeout(buildPetalMenu, 520);
+}
+
+function buildPetalMenu() {
+  const ring = document.getElementById('petal-ring');
+  ring.style.display = 'block';
+
+  const PETALS = [
+    { id: 'about',    label: 'About Me', icon: '👤', color: '#00d4ff', angle: 270 },
+    { id: 'skills',   label: 'Skills',   icon: '⚡', color: '#b000ff', angle: 342 },
+    { id: 'projects', label: 'Projects', icon: '🚀', color: '#00ffee', angle: 54  },
+    { id: 'timeline', label: 'Journey',  icon: '📡', color: '#ffd700', angle: 126 },
+    { id: 'contact',  label: 'Contact',  icon: '💬', color: '#ff006e', angle: 198 },
+  ];
+
+  const R = Math.min(window.innerWidth, window.innerHeight) * .28;
+
+  PETALS.forEach((p, i) => {
+    const rad = p.angle * Math.PI / 180;
+    const x   = Math.cos(rad) * R;
+    const y   = Math.sin(rad) * R;
+
+    const btn = document.createElement('button');
+    btn.className = 'petal-btn';
+    btn.style.cssText = `
+      left: calc(50% + ${x}px - 34px);
+      top:  calc(50% + ${y}px - 48px);
+      animation-delay: ${i * .09}s;
+    `;
+    btn.innerHTML = `
+      <div class="picon" style="
+        border-color: ${p.color};
+        box-shadow: 0 0 20px ${p.color}55;
+        color: ${p.color};
+        background: ${p.color}14;
+      ">${p.icon}</div>
+      <span class="plabel" style="color:${p.color};text-shadow:0 0 10px ${p.color};">${p.label}</span>
+    `;
+    btn.onclick = () => openPanel(p.id);
+    ring.appendChild(btn);
+  });
+}
+
+// Animation loop
+let time = 0;
+(function animate() {
+  requestAnimationFrame(animate);
+  time += .012;
+
+  // Camera parallax
+  camera.position.x += (threeMouseX * .32 - camera.position.x) * .045;
+  camera.position.y += (threeMouseY * .32 - camera.position.y) * .045;
+  camera.lookAt(0, 0, 0);
+
+  if (!bloomed) {
+    orb.rotation.y  += .004;
+    orb.rotation.x  += .001;
+    orb.position.y   = Math.sin(time * .5) * .09;
+    wire.rotation.y -= .003;
+    wire.rotation.z += .002;
+  } else {
+    orb.scale.lerp(new THREE.Vector3(.01, .01, .01), .04);
+    wire.scale.copy(orb.scale);
+  }
+
+  // Rings
+  rings.forEach(r => {
+    r.rotation.z += r.userData.speed * .012;
+    r.rotation.x += r.userData.speed * .008;
+  });
+
+  // Particles
+  particleMesh.rotation.y   += .0008;
+  particleMesh.position.y    = Math.sin(time * .5) * .05;
+
+  // Dynamic lights
+  pL1.position.x = Math.sin(time) * 3.5;
+  pL1.position.y = Math.cos(time * .7) * 2.5;
+  pL2.position.x = Math.cos(time * .8) * 3.5;
+  pL2.position.z = Math.sin(time * .6) * 3.5;
+
+  // Flower petals
+  flowerPetals.forEach((petal, i) => {
+    if (!petal.userData.spreading) return;
+    petal.userData.spread = Math.min(1, petal.userData.spread + .022);
+    const s    = petal.userData.spread;
+    const ease = s < .5 ? 2*s*s : -1 + (4 - 2*s) * s;
+    const angle = (i / 5) * Math.PI * 2;
+    petal.position.x = Math.cos(angle) * ease * 2.2;
+    petal.position.y = Math.sin(angle) * ease * 2.2 * .65;
+    petal.position.z = Math.sin(ease * Math.PI) * .4;
+    petal.rotation.z = angle + Math.PI / 2;
+    petal.rotation.y = time * .65;
+    petal.material.opacity = ease * .78;
+    const sc = ease * (1 + Math.sin(time * 2 + i) * .04);
+    petal.scale.setScalar(sc);
+  });
+
+  renderer.render(scene, camera);
+})();
+
+/* ── 4. CONTENT DATA ──────────────────────────────────────────────────────── */
+const SKILLS_DATA = [
+  ['⚛️','React',      92,'#61dafb'],
+  ['🐍','Python',     88,'#3776ab'],
+  ['⚡','JavaScript', 90,'#f7df1e'],
+  ['🔷','TypeScript', 85,'#3178c6'],
+  ['▲', 'Next.js',   87,'#ffffff'],
+  ['🟢','Node.js',   83,'#68a063'],
+];
+
+const PROJECTS_DATA = [
+  { tag:'AI / PYTHON',  tagBg:'rgba(0,212,255,.14)',  tagC:'#00d4ff', border:'rgba(0,212,255,.2)',
+    title:'AI Resume Builder',   year:'2024',
+    desc:'Intelligent resume generation powered by GPT-4. Tailors content to job descriptions with ATS optimization and live scoring.',
+    tech:['Python','OpenAI','FastAPI','React'] },
+  { tag:'BACKEND',      tagBg:'rgba(176,0,255,.14)',  tagC:'#b000ff', border:'rgba(176,0,255,.2)',
+    title:'REST API Engine',     year:'2023',
+    desc:'Scalable Node.js + Express API with JWT auth, rate limiting, Redis caching, and 95% test coverage via Jest.',
+    tech:['Node.js','Express','Redis','PostgreSQL'] },
+  { tag:'GAME / JS',    tagBg:'rgba(0,255,238,.14)',  tagC:'#00ffee', border:'rgba(0,255,238,.2)',
+    title:'Snake Game AI',       year:'2023',
+    desc:'Classic Snake reimagined with genetic algorithm AI — watch it evolve through generations and discover optimal paths.',
+    tech:['JavaScript','Canvas','Neural Net'] },
+  { tag:'UI / REACT',   tagBg:'rgba(255,215,0,.14)',  tagC:'#ffd700', border:'rgba(255,215,0,.2)',
+    title:'Analytics Dashboard', year:'2024',
+    desc:'Real-time data viz dashboard with D3.js charts, WebSocket live feeds, dark mode, and exportable reports.',
+    tech:['React','D3.js','WebSocket','Tailwind'] },
+  { tag:'3D / THREE.JS',tagBg:'rgba(255,0,110,.14)',  tagC:'#ff006e', border:'rgba(255,0,110,.2)',
+    title:'Portfolio Universe',  year:'2025',
+    desc:"The very experience you're inside — Three.js + React Three Fiber interactive 3D portfolio with cinematic animations.",
+    tech:['React','Three.js','R3F','Framer Motion'] },
+];
+
+const TIMELINE_DATA = [
+  ['2024 — Q1','🌱','The Beginning',      'Started my coding journey from zero — dove into JavaScript and Python fundamentals. Wrote my first functions, built my first pages. Everything clicked fast.'],
+  ['2024 — Q2','⚛️','React Clicked',      'Discovered React and fell in love with component-driven thinking. Built multiple UI projects, learned hooks, props, and state management from scratch.'],
+  ['2024 — Q3','🔷','TypeScript & Next.js','Levelled up to TypeScript for type-safe code, then Next.js for full-stack React apps — SSR, file-based routing, and API routes all in one framework.'],
+  ['2024 — Q4','🟢','Backend with Node.js','Built REST APIs with Node.js and Express. Learned databases, authentication, and how the frontend and backend talk to each other.'],
+  ['2025 — H1','🐍','Python Power',        'Added Python to the arsenal — scripting, automation, and data manipulation. Started exploring AI integrations and API-driven projects.'],
+  ['2025 — H2','🚀','Shipping Real Products','Started shipping full-stack apps that real users could interact with. 50+ projects completed across frontend, backend, and full-stack.'],
+  ['2026','🔮','Still Building',           'Continuously levelling up, exploring new frameworks, and pushing the limits of what I can create. The journey is just getting started.'],
+];
+
+/* ── 5. PANEL SYSTEM ──────────────────────────────────────────────────────── */
+const PANEL_META = {
+  about:    { title:'About Me',    accent:'#00d4ff' },
+  skills:   { title:'Skills',      accent:'#b000ff' },
+  projects: { title:'Projects',    accent:'#00ffee' },
+  timeline: { title:'My Journey',  accent:'#ffd700' },
+  contact:  { title:'Get in Touch',accent:'#ff006e' },
+};
+
+function buildAbout() {
+  return `
+  <div class="about-intro">
+    <div class="avatar">👩‍💻</div>
+    <div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:#00d4ff;margin-bottom:5px;">FULL-STACK DEVELOPER</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.38);">Remote · Worldwide · Open to opportunities</div>
+    </div>
+  </div>
+  <p class="about-text">Hey — I'm <span class="em">Dev Kryssie</span>, a full-stack developer who went from zero to shipping real products in under two years. I build at the intersection of <span class="em">clean engineering</span> and <span class="em2">creative design</span>.</p>
+  <p class="about-text">I started my coding journey in <span class="em3">2024</span> — no CS degree, no hand-holding. Just curiosity, consistency, and a relentless drive to figure things out. I went from writing my first JavaScript function to building full-stack applications with <span class="em">React</span>, <span class="em">Next.js</span>, <span class="em">Node.js</span>, <span class="em">TypeScript</span>, and <span class="em">Python</span>.</p>
+  <p class="about-text">In two years I've shipped <span class="em3">50+ projects</span> — dashboards, APIs, AI-powered tools, and interactive web experiences. I believe fast learning beats slow perfection, and every project is a chance to level up.</p>
+  <p class="about-text">Currently open to <span class="em3">full-time roles</span> and exciting <span class="em3">collaborations</span>. If you're building something ambitious, let's talk.</p>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val">2+</div><div class="stat-lbl">Years Coding</div></div>
+    <div class="stat-box"><div class="stat-val">50+</div><div class="stat-lbl">Projects Built</div></div>
+    <div class="stat-box"><div class="stat-val">∞</div><div class="stat-lbl">Drive</div></div>
+  </div>`;
+}
+
+function buildSkills() {
+  const cards = SKILLS_DATA.map(([e, n, p, c]) => `
+    <div class="skill-card">
+      <span class="semoji">${e}</span>
+      <div class="sname" style="color:${c};">${n}</div>
+      <div class="sbar">
+        <div class="sfill" style="width:0%;background:${c};box-shadow:0 0 7px ${c};" data-width="${p}"></div>
+      </div>
+      <div class="spct">${p}%</div>
+    </div>`).join('');
+
+  const also = ['Git','GitHub','REST APIs','Tailwind CSS','PostgreSQL','MongoDB','Express.js','Prisma','Vercel','Supabase']
+    .map(t => `<span class="atag">${t}</span>`).join('');
+
+  return `
+    <p style="font-size:14px;color:rgba(255,255,255,.5);margin-bottom:18px;line-height:1.75;">Technologies refined through hundreds of hours building real products.</p>
+    <div class="skills-grid">${cards}</div>
+    <div class="also-lbl">ALSO FAMILIAR WITH</div>
+    <div class="also-tags">${also}</div>`;
+}
+
+function buildProjects() {
+  const cards = PROJECTS_DATA.map(p => `
+    <div class="pcard" style="border:1px solid ${p.border};"
+         onmousemove="tilt3d(event,this)" onmouseleave="untilt(this)">
+      <span class="ptag" style="background:${p.tagBg};color:${p.tagC};border:1px solid ${p.tagC}44;">${p.tag}</span>
+      <div style="position:absolute;top:16px;right:16px;font-family:'Orbitron',sans-serif;font-size:9px;color:rgba(255,255,255,.2);">${p.year}</div>
+      <div class="ptitle">${p.title}</div>
+      <div class="pdesc">${p.desc}</div>
+      <div class="ptechs">${p.tech.map(t=>`<span class="ptech">${t}</span>`).join('')}</div>
+      <div class="plinks">
+        <a href="#" class="plnk" style="background:${p.tagBg};color:${p.tagC};border:1px solid ${p.tagC}44;"
+           onmouseenter="this.style.boxShadow='0 0 14px ${p.tagC}44'" onmouseleave="this.style.boxShadow='none'">Live Demo</a>
+        <a href="#" class="plnk" style="background:rgba(255,255,255,.04);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1);"
+           onmouseenter="this.style.background='rgba(255,255,255,.1)'" onmouseleave="this.style.background='rgba(255,255,255,.04)'">GitHub →</a>
+      </div>
+    </div>`).join('');
+  return `
+    <p style="font-size:14px;color:rgba(255,255,255,.5);margin-bottom:18px;line-height:1.75;">Built with intent — each one solving a real problem with real craft.</p>
+    <div class="proj-grid">${cards}</div>`;
+}
+
+function buildTimeline() {
+  const items = TIMELINE_DATA.map(([yr, ic, title, desc]) => `
+    <div class="tlitem">
+      <div class="tldot"></div>
+      <div style="background:rgba(0,212,255,.025);border:1px solid rgba(0,212,255,.08);border-radius:10px;padding:14px 16px;margin-left:4px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span style="font-size:18px;">${ic}</span>
+          <span class="tlyear">${yr}</span>
+        </div>
+        <div class="tltitle">${title}</div>
+        <div class="tldesc">${desc}</div>
+      </div>
+    </div>`).join('');
+  return `
+    <p style="font-size:14px;color:rgba(255,255,255,.5);margin-bottom:18px;line-height:1.75;">From curious beginner to creative engineer — one milestone at a time.</p>
+    <div class="tlwrap"><div class="tlline"></div>${items}</div>`;
+}
+
+function buildContact() {
+  return `
+    <p style="font-size:14px;color:rgba(255,255,255,.5);margin-bottom:18px;line-height:1.75;">Open to interesting conversations, collaborations, and the right full-time role.</p>
+    <div class="cgrid">
+      <a href="mailto:christabeladamu2@gmail.com" class="ccard"><div class="cicon">✉️</div><div class="clbl">Email</div><div class="cval">christabeladamu2@gmail.com</div></a>
+      <a href="https://github.com/devkryssie" target="_blank" class="ccard"><div class="cicon">🐙</div><div class="clbl">GitHub</div><div class="cval">github.com/devkryssie</div></a>
+      <a href="https://linkedin.com" target="_blank" class="ccard"><div class="cicon">💼</div><div class="clbl">LinkedIn</div><div class="cval">linkedin.com/in/devkryssie</div></a>
+      <div class="ccard"><div class="cicon">🌍</div><div class="clbl">Location</div><div class="cval">Remote · Worldwide</div></div>
+    </div>
+    <div class="pdivider"></div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:3px;color:rgba(0,212,255,.45);margin-bottom:18px;">SEND A MESSAGE</div>
+    <label class="flabel">Your Name</label>
+    <input class="finput" type="text" placeholder="John Doe"/>
+    <label class="flabel">Email Address</label>
+    <input class="finput" type="email" placeholder="john@example.com"/>
+    <label class="flabel">Message</label>
+    <textarea class="ftextarea" placeholder="Tell me about your project..."></textarea>
+    <button class="fsubmit" onclick="this.textContent='✓ Message Sent!';this.style.color='#00ffee';">TRANSMIT MESSAGE →</button>`;
+}
+
+const BUILDERS = {
+  about:    buildAbout,
+  skills:   buildSkills,
+  projects: buildProjects,
+  timeline: buildTimeline,
+  contact:  buildContact,
+};
+
+function openPanel(id) {
+  const meta    = PANEL_META[id];
+  const builder = BUILDERS[id];
+  if (!meta || !builder) return;
+
+  // Update panel header
+  document.getElementById('panel-title').textContent = meta.title;
+  document.getElementById('panel-accent-line').style.background =
+    `linear-gradient(90deg, transparent, ${meta.accent}, transparent)`;
+  document.getElementById('closebtn').style.color       = meta.accent;
+  document.getElementById('closebtn').style.borderColor = meta.accent + '55';
+
+  // Inject content
+  document.getElementById('panel-body').innerHTML = builder();
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('backdrop').style.display = 'block';
+  document.getElementById('panel').scrollTop = 0;
+
+  // Animate skill bars after paint
+  if (id === 'skills') {
+    setTimeout(() => {
+      document.querySelectorAll('.sfill').forEach(el => {
+        el.style.width = el.dataset.width + '%';
+      });
+    }, 80);
+  }
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('backdrop').style.display = 'none';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePanel();
+});
+
+/* ── 6. 3D TILT ON PROJECT CARDS ─────────────────────────────────────────── */
+function tilt3d(e, el) {
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width  - .5;
+  const y = (e.clientY - r.top)  / r.height - .5;
+  el.style.transform = `perspective(700px) rotateY(${x*14}deg) rotateX(${-y*11}deg) translateY(-5px)`;
+  el.style.boxShadow = `${x * -18}px ${y * -18}px 36px rgba(0,0,0,.45)`;
+}
+function untilt(el) {
+  el.style.transform = '';
+  el.style.boxShadow = '';
+}
+
+/* ── 7. RESIZE HANDLER ────────────────────────────────────────────────────── */
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  resizeParticles();
+});
+</script>
+</body>
+</html>
